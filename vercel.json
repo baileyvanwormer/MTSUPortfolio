@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/$1"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/music.html",
+      "destination": "/#works",
+      "permanent": true
+    },
+    {
+      "source": "/gallery.html",
+      "destination": "/#performance",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/#about",
+      "permanent": true
+    }
+  ]
+}
