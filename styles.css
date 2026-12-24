@@ -138,12 +138,13 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 }
 
 .about-details {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 2.5rem;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.25rem 3rem;
     padding-top: 1.5rem; border-top: 1px solid var(--text);
     font-size: .92rem;
 }
 .details-title { margin-top: 4rem; }
 .about-block p + p { margin-top: .35rem; }
+.about-block p + .plain-list { margin-top: .45rem; }
 
 /* ---------- Sections ---------- */
 .section { padding: 5rem 0; border-top: 1px solid var(--border); }
@@ -160,6 +161,7 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 .footnote { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; }
 .footnote a { color: var(--text); }
 .works-more { margin-top: 1.75rem; }
+.works-more p { margin-bottom: .35rem; }
 .works-sub + .works-sub { margin-top: 3.5rem; }
 .works-sub-title { font-size: 1.35rem; }
 .works-sub .work-list { margin-top: 1.5rem; }
@@ -180,6 +182,9 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 .work-sub { font-weight: 400; color: var(--muted); }
 .work-meta { color: var(--muted); font-size: .85rem; margin-top: .1rem; }
 .work-desc { font-size: .95rem; margin-top: .35rem; max-width: 40rem; }
+.work-credits { display: grid; gap: .15rem; font-size: .88rem; color: var(--muted); margin-top: .6rem; max-width: 40rem; }
+.credit-name { color: var(--text); font-weight: 500; }
+.credit-todo { color: var(--todo); font-style: italic; }
 .work .text-link { display: inline-block; margin-top: .4rem; }
 .version-btn { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline; cursor: pointer; font-family: inherit; }
 
