@@ -7,12 +7,16 @@
  * To add a show, add an entry to SHOWS with the venue's latitude/longitude
  * (right-click the venue in Google Maps to copy them) and its dates.
  *
+ * Venues with a date still to come get a green dot, the rest a black one. This
+ * is worked out from today's date, so dots turn black once a show has passed.
+ *
  * The map image uses the Albers USA projection at 975×610; `project` below
  * reproduces it for the lower 48 states, so dots line up with the outline.
  */
 
 // One entry per venue; a venue played more than once lists every date.
-// Dates are YYYY-MM-DD.
+// Dates are YYYY-MM-DD. `nudge` moves a dot by [x, y] map units, for venues so
+// close together that their dots would cover each other.
 const SHOWS = [
     { venue: 'The Broadberry',          city: 'Richmond, VA',      lat: 37.5560, lon: -77.4600,  dates: ['2024-02-24', '2024-10-26'] },
     { venue: 'Union Stage',             city: 'Washington, DC',    lat: 38.8790, lon: -77.0230,  dates: ['2024-03-22'] },
@@ -24,7 +28,7 @@ const SHOWS = [
     { venue: 'Palladium',               city: 'Worcester, MA',     lat: 42.2630, lon: -71.8010,  dates: ['2025-03-07'] },
     { venue: 'Empire Live',             city: 'Albany, NY',        lat: 42.6520, lon: -73.7530,  dates: ['2025-03-08'] },
     { venue: 'The Senate',              city: 'Columbia, SC',      lat: 34.0000, lon: -81.0270,  dates: ['2025-04-12'] },
-    { venue: 'Georgia Theatre',         city: 'Athens, GA',        lat: 33.9590, lon: -83.3760,  dates: ['2025-04-18'] },
+    { venue: 'Georgia Theatre',         city: 'Athens, GA',        lat: 33.9590, lon: -83.3760,  dates: ['2025-04-18', '2027-01-23'] },
     { venue: 'Knitting Factory',        city: 'Spokane, WA',       lat: 47.6560, lon: -117.4260, dates: ['2025-04-19'] },
     { venue: 'The Webster',             city: 'Hartford, CT',      lat: 41.7470, lon: -72.6930,  dates: ['2025-06-06'] },
     { venue: 'House of Independents',   city: 'Asbury Park, NJ',   lat: 40.2200, lon: -74.0080,  dates: ['2025-06-07'] },
@@ -33,10 +37,16 @@ const SHOWS = [
     { venue: 'The Underground',         city: 'Charlotte, NC',     lat: 35.2390, lon: -80.8350,  dates: ['2025-06-28'] },
     { venue: 'The Masquerade',          city: 'Atlanta, GA',       lat: 33.7525, lon: -84.3915,  dates: ['2025-07-19'] },
     { venue: 'Iron City',               city: 'Birmingham, AL',    lat: 33.5170, lon: -86.8130,  dates: ['2025-09-12'] },
-    { venue: 'Mars Music Hall',         city: 'Huntsville, AL',    lat: 34.7270, lon: -86.5900,  dates: ['2025-09-13'] },
-    { venue: 'The Signal',              city: 'Chattanooga, TN',   lat: 35.0300, lon: -85.3130,  dates: ['2025-10-24', '2026-10-30'] },
+    { venue: 'Mars Music Hall',         city: 'Huntsville, AL',    lat: 34.7270, lon: -86.5900,  dates: ['2025-09-13', '2027-01-30'] },
+    { venue: 'The Signal',              city: 'Chattanooga, TN',   lat: 35.0300, lon: -85.3130,  dates: ['2025-10-24', '2026-10-30', '2027-01-16'] },
     { venue: 'Minglewood Hall',         city: 'Memphis, TN',       lat: 35.1300, lon: -89.9900,  dates: ['2025-10-25'] },
     { venue: 'Skydeck on Broadway',     city: 'Nashville, TN',     lat: 36.1612, lon: -86.7775,  dates: ['2026-10-31'] },
+    { venue: 'Believe Music Hall',      city: 'Atlanta, GA',       lat: 33.7370, lon: -84.4010,  dates: ['2027-01-22'], nudge: [-10, 7] },
+    { venue: 'Venue TBD',               city: 'San Luis Obispo, CA', lat: 35.2828, lon: -120.6596, dates: ['2027-02-05'] },
+    { venue: 'The Blue Note',           city: 'Columbia, MO',      lat: 38.9526, lon: -92.3271,  dates: ['2027-02-06'] },
+    { venue: "Tannahill's",             city: 'Fort Worth, TX',    lat: 32.7895, lon: -97.3478,  dates: ['2027-02-12'] },
+    { venue: 'Venue TBD',               city: 'Indianapolis, IN',  lat: 39.7684, lon: -86.1581,  dates: ['2027-02-20'] },
+    { venue: 'Venue TBD',               city: 'Norwalk, CT',       lat: 41.1177, lon: -73.4082,  dates: ['2027-02-26'] },
 ];
 
 // Albers equal-area conic, matching d3.geoAlbers().scale(1300).translate([487.5, 305])
@@ -71,12 +81,20 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     let pinned = null; // dot opened by tap/click
 
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+        .map((n) => String(n).padStart(2, '0')).join('-');
+    const isUpcoming = (iso) => iso >= today;
+
     const dots = SHOWS.map((show, i) => {
-        const [x, y] = project(show.lon, show.lat);
+        const [px, py] = project(show.lon, show.lat);
+        const [dx, dy] = show.nudge || [0, 0];
+        const x = px + dx, y = py + dy;
         const r = 5.5;
 
         const g = document.createElementNS(NS, 'g');
         g.setAttribute('class', 'tour-dot');
+        g.classList.toggle('is-upcoming', show.dates.some(isUpcoming));
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
         g.setAttribute('aria-label', label(show).join(', '));
@@ -98,19 +116,29 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
         g.append(halo, dot, hit);
         svg.appendChild(g);
 
-        g.addEventListener('mouseenter', () => show_(i));
-        g.addEventListener('mouseleave', () => { if (pinned !== i) hide(); });
-        g.addEventListener('focus', () => show_(i));
-        g.addEventListener('blur', () => { if (pinned !== i) hide(); });
+        // Tap targets of neighbouring dots overlap, so use the dot nearest the pointer.
+        g.addEventListener('mousemove', (e) => show_(nearest(e)));
+        g.addEventListener('mouseleave', rest);
+        g.addEventListener('focus', () => { if (g.matches(':focus-visible')) show_(i); });
+        g.addEventListener('blur', rest);
         g.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (pinned === i) { pinned = null; hide(); } else { pinned = i; show_(i); }
+            const n = nearest(e);
+            if (pinned === n) { pinned = null; hide(); } else { pinned = n; show_(n); }
         });
         g.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') { pinned = null; hide(); g.blur(); }
         });
         return { g, x, y, r, dot, halo, hit };
     });
+
+    function nearest(e) {
+        const box = svg.getBoundingClientRect();
+        const x = ((e.clientX - box.left) / box.width) * 975;
+        const y = ((e.clientY - box.top) / box.height) * 610;
+        const dist = (d) => Math.hypot(d.x - x, d.y - y);
+        return dots.reduce((best, d, i) => (dist(d) < dist(dots[best]) ? i : best), 0);
+    }
 
     // Keep dots visible and tappable when the map is drawn small (phones):
     // at least 4px dots and 18px tap targets on screen.
@@ -134,7 +162,7 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
         const i = SHOWS.findIndex((s) => s.venue === name);
         if (i < 0) return;
         row.addEventListener('mouseenter', () => show_(i));
-        row.addEventListener('mouseleave', () => { if (pinned !== i) hide(); });
+        row.addEventListener('mouseleave', rest);
     });
 
     function fmtDate(iso) {
@@ -143,8 +171,8 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
     }
 
     function label(show) {
-        const parts = [show.venue, show.city, show.dates.map(fmtDate).join(' and ')];
-        return parts;
+        const dates = show.dates.map((iso) => fmtDate(iso) + (isUpcoming(iso) ? ' (upcoming)' : ''));
+        return [show.venue, show.city, ...dates];
     }
 
     function show_(i) {
@@ -162,6 +190,10 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
             const when = document.createElement('span');
             when.className = 'tour-map-date';
             when.textContent = fmtDate(iso);
+            if (isUpcoming(iso)) {
+                when.classList.add('is-upcoming');
+                when.textContent += ' · Upcoming';
+            }
             tip.appendChild(when);
         });
 
@@ -171,10 +203,15 @@ if (typeof module !== 'undefined') module.exports = { project, SHOWS }; // for t
         tip.style.left = `${left}%`;
         tip.style.top = `${top}%`;
         tip.classList.toggle('flip-right', left < 18);
-        tip.classList.toggle('flip-left', left > 82);
+        tip.classList.toggle('flip-left', left > 76);
         tip.classList.toggle('below', top < 14);
         if (tip.classList.contains('below')) tip.style.top = `${((d.y + d.r + 8) / 610) * 100}%`;
         tip.hidden = false;
+    }
+
+    // Back to the pinned dot, if there is one.
+    function rest() {
+        if (pinned === null) hide(); else show_(pinned);
     }
 
     function hide() {
