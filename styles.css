@@ -115,7 +115,7 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 /* ---------- Hero / About ---------- */
 .hero { padding: 4.5rem 0 5rem; }
 
-.hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 4rem; align-items: start; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; }
 
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: -.04em; font-weight: 700; line-height: 1.05; margin: .6rem 0 .75rem; }
 .hero-sub { color: var(--muted); font-size: 1rem; max-width: 40rem; }
@@ -128,9 +128,13 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 
 
 
-.hero-photo img {
-    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%;
-    border-radius: var(--radius);
+/* Introduction video (sits in the .video-frame shared with Live Performance) */
+.hero-video { min-width: 0; }
+.hero-video-placeholder { display: grid; justify-items: center; gap: .9rem; color: var(--muted); font-size: .95rem; text-align: center; }
+.hero-video-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.hero-video-icon::before {
+    content: ''; margin-left: 4px; border-style: solid; border-width: 9px 0 9px 15px;
+    border-color: transparent transparent transparent var(--on-ink);
 }
 
 .about-details {
@@ -359,8 +363,7 @@ h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 
     .hero { padding: 2.5rem 0 3.5rem; }
     .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-    .hero-photo { order: -1; max-width: 420px; }
-    .hero-photo img { aspect-ratio: 4 / 3; object-position: center 55%; }
+    .hero-video { order: -1; }
     .about-details { grid-template-columns: 1fr 1fr; }
     .details-title { margin-top: 3rem; }
 
