@@ -32,7 +32,7 @@ const TRACKS = {
     'falling':          { title: 'Falling',                                 artist: 'Bailey Van Wormer',               s3Key: null, src: 'assets/audio/falling.m4a', spotify: '6hRd4uUenwicLiTxUnXqEw' },
     'achordants':       { title: 'Recording the UNC Achordants',           artist: 'MUSC 161 recording project · UNC', s3Key: null, src: 'assets/audio/achordants-live.m4a', spotify: null },
     'drifting':         { title: 'Drifting in G Minor',                     artist: 'Bailey Van Wormer · Original score', s3Key: null, src: 'assets/audio/drifting.mp3', spotify: null },
-    // Other Works
+    // Genre demos (Additional Works)
     'wanna-fall-in-love':       { title: 'Wanna Fall in Love', artist: 'Indie pop demo · with sample vocal', src: 'assets/audio/wanna-fall-in-love-vocal.m4a' },
     'wanna-fall-in-love-instr': { title: 'Wanna Fall in Love (instrumental)', artist: 'Indie pop demo · no vocal', src: 'assets/audio/wanna-fall-in-love-instrumental.m4a' },
     'in-his-arms':              { title: 'In His Arms', artist: 'Country demo', src: 'assets/audio/in-his-arms.m4a' },
